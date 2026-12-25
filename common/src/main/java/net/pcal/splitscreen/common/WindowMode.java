@@ -21,7 +21,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-
 package net.pcal.splitscreen.common;
 
 import java.util.ArrayList;
@@ -55,7 +54,6 @@ record WindowMode(
         return style;
     }
 
-
     /**
      * A name for this mode in the config file.
      */
@@ -68,25 +66,104 @@ record WindowMode(
      * this mode's rules were applied to it.
      */
     MinecraftWindow.Rectangle getRepositionedBoundsFor(MinecraftWindow screenBounds) {
-        return new MinecraftWindow.Rectangle(xFn.apply(screenBounds), yFn.apply(screenBounds), widthFn.apply(screenBounds), heightFn.apply(screenBounds));
+        return new MinecraftWindow.Rectangle(
+                xFn.apply(screenBounds),
+                yFn.apply(screenBounds),
+                widthFn.apply(screenBounds),
+                heightFn.apply(screenBounds)
+        );
     }
 
     static List<WindowMode> getModes(int gap) {
         final List<WindowMode> modes = new ArrayList<>();
-        addMode(modes, "WINDOWED", WINDOWED, r -> r.getWindowBounds().x(), r -> r.getWindowBounds().y(),
+        addMode(modes, "WINDOWED", WINDOWED,
+                r -> r.getWindowBounds().x(), r -> r.getWindowBounds().y(),
                 r -> r.getWindowBounds().width(), r -> r.getWindowBounds().height());
-        addMode(modes, "LEFT", SPLITSCREEN, r -> 0, r -> 0, r -> r.getScreenBounds().width() / 2 - gap, r -> r.getScreenBounds().height());
-        addMode(modes, "RIGHT", SPLITSCREEN, r -> r.getScreenBounds().width() / 2 + gap, r -> 0, r -> r.getScreenBounds().width() / 2 - gap, r -> r.getScreenBounds().height());
-        addMode(modes, "TOP", SPLITSCREEN, r -> 0, r -> 0, r -> r.getScreenBounds().width(), r -> r.getScreenBounds().height() / 2 - gap);
-        addMode(modes, "BOTTOM", SPLITSCREEN, r -> 0, r -> r.getScreenBounds().height() / 2 + gap, r -> r.getScreenBounds().width(), r -> r.getScreenBounds().height() / 2 - gap);
-        addMode(modes, "TOP_LEFT", SPLITSCREEN, r -> 0, r -> 0,
+
+        // Modos existentes (mitades y cuadrantes)
+        addMode(modes, "LEFT", SPLITSCREEN,
+                r -> 0, r -> 0,
+                r -> r.getScreenBounds().width() / 2 - gap, r -> r.getScreenBounds().height());
+        addMode(modes, "RIGHT", SPLITSCREEN,
+                r -> r.getScreenBounds().width() / 2 + gap, r -> 0,
+                r -> r.getScreenBounds().width() / 2 - gap, r -> r.getScreenBounds().height());
+        addMode(modes, "TOP", SPLITSCREEN, // POS 5
+                r -> 0, r -> 0,
+                r -> r.getScreenBounds().width(), r -> r.getScreenBounds().height() / 2 - gap);
+        addMode(modes, "BOTTOM", SPLITSCREEN, // POS 10
+                r -> 0, r -> r.getScreenBounds().height() / 2 + gap,
+                r -> r.getScreenBounds().width(), r -> r.getScreenBounds().height() / 2 - gap);
+        addMode(modes, "TOP_LEFT", SPLITSCREEN, // POS 1
+                r -> 0, r -> 0,
                 r -> r.getScreenBounds().width() / 2 - gap, r -> r.getScreenBounds().height() / 2 - gap);
-        addMode(modes, "TOP_RIGHT", SPLITSCREEN, r -> r.getScreenBounds().width() / 2 + gap, r -> 0,
+        addMode(modes, "TOP_RIGHT", SPLITSCREEN, // POS 3
+                r -> r.getScreenBounds().width() / 2 + gap, r -> 0,
                 r -> r.getScreenBounds().width() / 2 - gap, r -> r.getScreenBounds().height() / 2 - gap);
-        addMode(modes, "BOTTOM_LEFT", SPLITSCREEN, r -> 0, r -> r.getScreenBounds().height() / 2 + gap,
+        addMode(modes, "BOTTOM_LEFT", SPLITSCREEN, // POS 6
+                r -> 0, r -> r.getScreenBounds().height() / 2 + gap,
                 r -> r.getScreenBounds().width() / 2 - gap, r -> r.getScreenBounds().height() / 2 - gap);
-        addMode(modes, "BOTTOM_RIGHT", SPLITSCREEN, r -> r.getScreenBounds().width() / 2 + gap, r -> r.getScreenBounds().height() / 2 + gap,
+        addMode(modes, "BOTTOM_RIGHT", SPLITSCREEN, // POS 8
+                r -> r.getScreenBounds().width() / 2 + gap, r -> r.getScreenBounds().height() / 2 + gap,
                 r -> r.getScreenBounds().width() / 2 - gap, r -> r.getScreenBounds().height() / 2 - gap);
+
+        // Fila superior: 2/3 de ancho
+        addMode(modes, "TOP_LEFT_TWO_THIRDS", SPLITSCREEN, // POS 2
+                r -> 0,
+                r -> 0,
+                r -> r.getScreenBounds().width() * 2 / 3 - gap,
+                r -> r.getScreenBounds().height() / 2 - gap);
+        addMode(modes, "TOP_RIGHT_TWO_THIRDS", SPLITSCREEN, // POS 4
+                r -> r.getScreenBounds().width() / 3 + gap,
+                r -> 0,
+                r -> r.getScreenBounds().width() - (r.getScreenBounds().width() / 3 + gap),
+                r -> r.getScreenBounds().height() / 2 - gap);
+
+        // Fila superior: tercios (1/3 de ancho)
+        addMode(modes, "TOP_LEFT_THIRD", SPLITSCREEN, // POS 11
+                r -> 0,
+                r -> 0,
+                r -> r.getScreenBounds().width() / 3 - gap,
+                r -> r.getScreenBounds().height() / 2 - gap);
+        addMode(modes, "TOP_CENTER_THIRD", SPLITSCREEN, // POS 12
+                r -> r.getScreenBounds().width() / 3 + gap,
+                r -> 0,
+                r -> r.getScreenBounds().width() * 2 / 3 - r.getScreenBounds().width() / 3 - gap * 2,
+                r -> r.getScreenBounds().height() / 2 - gap);
+        addMode(modes, "TOP_RIGHT_THIRD", SPLITSCREEN, // POS 13
+                r -> r.getScreenBounds().width() * 2 / 3 + gap,
+                r -> 0,
+                r -> r.getScreenBounds().width() - (r.getScreenBounds().width() * 2 / 3 + gap),
+                r -> r.getScreenBounds().height() / 2 - gap);
+
+        // Fila inferior: 2/3 de ancho
+        addMode(modes, "BOTTOM_LEFT_TWO_THIRDS", SPLITSCREEN, // POS 7
+                r -> 0,
+                r -> r.getScreenBounds().height() / 2 + gap,
+                r -> r.getScreenBounds().width() * 2 / 3 - gap,
+                r -> r.getScreenBounds().height() / 2 - gap);
+        addMode(modes, "BOTTOM_RIGHT_TWO_THIRDS", SPLITSCREEN, // POS 9
+                r -> r.getScreenBounds().width() / 3 + gap,
+                r -> r.getScreenBounds().height() / 2 + gap,
+                r -> r.getScreenBounds().width() - (r.getScreenBounds().width() / 3 + gap),
+                r -> r.getScreenBounds().height() / 2 - gap);
+
+        // Fila inferior: tercios (1/3 de ancho)
+        addMode(modes, "BOTTOM_LEFT_THIRD", SPLITSCREEN, // POS 14
+                r -> 0,
+                r -> r.getScreenBounds().height() / 2 + gap,
+                r -> r.getScreenBounds().width() / 3 - gap,
+                r -> r.getScreenBounds().height() / 2 - gap);
+        addMode(modes, "BOTTOM_CENTER_THIRD", SPLITSCREEN, // POS 15
+                r -> r.getScreenBounds().width() / 3 + gap,
+                r -> r.getScreenBounds().height() / 2 + gap,
+                r -> r.getScreenBounds().width() * 2 / 3 - r.getScreenBounds().width() / 3 - gap * 2,
+                r -> r.getScreenBounds().height() / 2 - gap);
+        addMode(modes, "BOTTOM_RIGHT_THIRD", SPLITSCREEN, // POS 16
+                r -> r.getScreenBounds().width() * 2 / 3 + gap,
+                r -> r.getScreenBounds().height() / 2 + gap,
+                r -> r.getScreenBounds().width() - (r.getScreenBounds().width() * 2 / 3 + gap),
+                r -> r.getScreenBounds().height() / 2 - gap);
+
         addMode(modes, "FULLSCREEN", FULLSCREEN, no(), no(), no(), no());
         return modes;
     }
@@ -107,5 +184,4 @@ record WindowMode(
     private static Function<MinecraftWindow, Integer> no() {
         return r -> -1;
     }
-
 }
